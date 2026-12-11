@@ -23,7 +23,7 @@ function commit(msg, files) {
 
 const step = process.argv[2];
 if (step === 'prepare') {
-  // אין סגנון לחודש הבא: עוצרים ומודיעים, ולא מפרסמים בסגנון של נובמבר (סגנונות חודשיים, "ב-1.12")
+  // אין סגנון לחודש הבא: עוצרים ומודיעים, ולא מפרסמים בסגנון של חודש קודם (סגנונות חודשיים). חודש בלי קמפיין ב-CAMPAIGNS (car_text.cjs) = סרטון רגיל
   if (today > cfg.styleUntil) {
     fs.writeFileSync('today.json', JSON.stringify({ date: today, error: `אין סגנון חודשי אחרי ${cfg.styleUntil}. צריך סגנון חדש בתיקייה סגנונות חודשיים` }, null, 1));
     commit(`today: ${today} (אין סגנון)`, ['today.json']);

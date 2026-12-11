@@ -385,6 +385,9 @@ function videoJob(c, star) {
 // ממומן (sale): מחיר המבצע בלבד, בלי מחירון. המחיר הוא מחיר הפרסום מ-auto360. במסחרי המחיר לפני מע"מ, ולכן "+ מע״מ".
 // אורגני (organic): מחירון לוי יצחק בלבד (גם במסחרי, כולל מע"מ), בלי מחיר מכירה.
 const SALE_SAY = 'נוֹבֶמְבֶּר סֵייל';
+// הקמפיין של כל חודש (סגנונות חודשיים). חודש בלי קמפיין: סרטון רגיל של בית הרכב, בלי פתיח, בלי מבצע ובלי מתנה (11.12.2026)
+const CAMPAIGNS = { '2026-11': { say: SALE_SAY, badge: ['NOVEMBER', 'SALE'], gift: 'המתנה של נובמבר סייל', note: 'מחיר המבצע בתוקף לחודש נובמבר בלבד' } };
+const ilMonth = () => { const p = ilParts(); return `${p.year}-${p.month}`; };
 // המשפט החכם של כל רכב בסרטון (אליחי 30.10: "תמיד חוכמה ביצירת המשפט החכם"): רק מנתוני האתר, בלי סופרלטיבים ובלי מפרט מומצא
 const VIDEO_LINES = {
 };
@@ -394,13 +397,15 @@ const VIDEO_LINES = {
 const belowList = (c) => (typeof c.below === 'boolean' ? c.below : !!(c.price && c.salePrice && c.salePrice * (c.commercial ? 1.18 : 1) < c.price));
 const jeep = (s) => s.replace(/\bSUV\b/g, "ג'יפ").replace(/ג'יפ יוקרה(?= |,|$)/g, "ג'יפ יוקרתי");
 const BOTH_GEARS = /I10|I20|פיקנטו|ספארק|ספייס סטאר|מזדה 2|איביזה|ראפיד|אקסנט|טיפו|אסטרה|ברלינגו|דובלו/i; // בניקוד, כדי שהקריין יגיד את זה נכון (#96)
-function videoJobSale(c, star, mode, unique) {
+function videoJobSale(c, star, mode, unique, month = ilMonth()) {
+  const camp = CAMPAIGNS[month] || null;
+  if (mode === 'sale' && !camp) throw new Error(`אין קמפיין לחודש ${month}, אין סרטון מבצע`);
   const { name, year } = splitTitle(c.title);
   const L = (s) => `<span class="ltr">${s}</span>`;
   const segs = [];
   const hook = hookOf(c, star);
   // פתיח על הקמפיין (כרטיס ניאון, בלי שורת כתובית): "נובמבר סייל בבית הרכב" (אליחי 30.10)
-  segs.push({ beat: 0, intro: true, say: `${SALE_SAY} בבית הרכב!`, show: '' });
+  if (camp) segs.push({ beat: 0, intro: true, say: `${camp.say} בבית הרכב!`, show: '' });
   // גיר רק בכותרת, ורק בדגם שקיים גם באוטומט וגם בידני (אליחי 30.10: "מיותר לרשום אוטומטי")
   const auto = /אוטומט/.test(c.gear), manual = /ידני/.test(c.gear);
   const gearT = manual || (auto && BOTH_GEARS.test(c.title)) ? (manual ? 'ידני' : 'אוטומטי') : '';
@@ -409,7 +414,7 @@ function videoJobSale(c, star, mode, unique) {
   const gearSay = gearT ? ', ' + (manual ? 'ידנית' : 'אוטומטית') : '';
   // שתי שורות גדולות אחת אחרי השנייה, משפט אחד בקריינות
   segs.push({ beat: 1, icon: 'car', say: `${sayName(name)}${gearSay}${year ? ', ' + heNum(year) : ''},`, show: `${name}${gearT ? ' ' + gearT : ''}${year ? ` שנת ${L(year)}` : ''}` });
-  segs.push({ beat: 1, say: 'במבצע סוף שנה!', show: '<b>במבצע סוף שנה</b>' });
+  if (camp) segs.push({ beat: 1, say: 'במבצע סוף שנה!', show: '<b>במבצע סוף שנה</b>' });
   // שורה ייחודית לרכב (אליחי 30.10): שורת ה-⭐ של המכונה, שנכתבה מנתוני האתר. בלי המצאה
   // משפט חכם לרכב (VIDEO_LINES, נכתב מנתוני האתר ומאושר ע"י אליחי). אין משפט: שורת ה-⭐.
   // "ג'יפ יוקרתי" ולא "SUV יוקרה" (אליחי 30.10: "אני לא אוהב שאומרים SUV")
@@ -443,13 +448,13 @@ function videoJobSale(c, star, mode, unique) {
   }
   // ממומן: המתנה נאמרת על כרטיס הסיום (שם היא כתובה בגדול), כדי שהסרטון ייכנס ב-20 שניות. הכפתור והחץ הם ההנעה לפעולה
   // בשתי הגרסאות המתנה נאמרת על כרטיס הסיום, ושם כתוב גם שהיא של הקמפיין ולא של הרכב
-  segs.push({ beat: 5, say: `וּבְ${SALE_SAY}: העברת בעלות במתנה!`, show: '' });
+  if (camp) segs.push({ beat: 5, say: `וּבְ${camp.say}: העברת בעלות במתנה!`, show: '' });
   // אורגני (בלי מחיר מבצע): ההזמנה נאמרת בקול בלבד, ועל המסך רק מספר הוואטסאפ
-  if (mode !== 'sale') segs.push({ beat: 5, say: 'רוצים את מחיר המבצע, או הצעת טרייד-אין? שלחו לנו הודעה!', show: '' });
+  if (mode !== 'sale') segs.push({ beat: 5, say: camp ? 'רוצים את מחיר המבצע, או הצעת טרייד-אין? שלחו לנו הודעה!' : 'לבירור מחיר או הצעת טרייד-אין, שלחו לנו הודעה!', show: '' });
   const [url, start] = VIDEO_MUSIC[Number(c.plate) % VIDEO_MUSIC.length];
   // כל התמונות של הרכב בסדר של האתר (10 + הנוספות), והסרטון כולו עד 20 שניות (אליחי 30.10)
   // קריין נלהב יותר (אליחי 30.10): פחות יציבות, יותר סגנון. בלי האצה (#96)
-  return { plate: c.plate, mode, maxSec: 25, voice: { stability: 0.3, similarity_boost: 0.8, style: 0.65, use_speaker_boost: true }, images: [...c.images, ...(c.extra || [])], music: { url, start }, data: { plate: c.plate, mode, name: `${name}${year ? ' ' + year : ''}` }, segs };
+  return { plate: c.plate, mode, maxSec: 25, voice: { stability: 0.3, similarity_boost: 0.8, style: 0.65, use_speaker_boost: true }, images: [...c.images, ...(c.extra || [])], music: { url, start }, data: { plate: c.plate, mode, name: `${name}${year ? ' ' + year : ''}`, campaign: camp }, segs };
 }
 
 // רשימת המלאי לפרסום בגיטהאב: מספרי רישוי וסוג מרכב בלבד. בלי מחירים
@@ -609,7 +614,7 @@ if (fs.existsSync(__dirname + '/.env')) for (const l of fs.readFileSync(__dirnam
         if (L.plate !== c.plate || L.date !== T.date) die(`line.json לא של הרכב של היום (${L.plate || '-'} ${L.date || '-'})`);
         const errs = checkLine(L.line); if (errs.length) die('השורה המיוחדת נפסלה: ' + errs.join('; '));
         fs.mkdirSync('jobs', { recursive: true });
-        fs.writeFileSync(`jobs/${c.plate}.json`, JSON.stringify(videoJobSale(c, autoHook(c, c.body), 'organic', L.line), null, 1));
+        fs.writeFileSync(`jobs/${c.plate}.json`, JSON.stringify(videoJobSale(c, autoHook(c, c.body), 'organic', L.line, T.date.slice(0, 7)), null, 1));
         plan.car = { plate: c.plate, wpId: c.wpId, link: c.link, name: `${name} ${year}`, line: L.line,
           text: postText(c, T.date.slice(0, 7), L.line), title: `${name} ${year} | בית הרכב עפולה` };
       }
