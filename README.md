@@ -10,3 +10,6 @@
 `config.json`: `live: false` = הפוסטים נשמרים ב-Metricool כטיוטות בלבד.
 
 מוזיקה: Mixkit Stock Music Free License. גופנים: Heebo, Karantina (SIL OFL).
+
+## `zero-km/`: הבמה של רכבי 0 ק"מ באתר
+תמונות ונתונים לכל דגם וצבע. האתר (קטע 40) מושך פעם בשעה רק במות עם `ok: true`. ההכנה היומית: `zero-km/ROUTINE.md`. שומר האישור: `zero-km/merge.mjs`.
