@@ -46,11 +46,13 @@
 
 > Photo retouch, not a redesign. Cut the <color> car out of the first photo onto a fully transparent background and clean it up like a studio catalog photo. Keep the car's geometry pixel-faithful to the photo: same angle, car facing <left/right> exactly as in the photo, same body panels, same <grille description> grille, same headlights with <light signature>, <mirror color> mirrors, <roof color> roof with <rails>, <lower bumper description>, same <wheel description> wheels. The painted bumper corner between the headlight and the lower bumper is <what the photo shows, e.g. ONE SMOOTH CONVEX WHITE SURFACE>, exactly as in the photo: do not add any recess, hollow, dent, crease, scoop, lamp or slot that is not in the photo. Remove reflections of signs, buildings and hard sun shadows from the paint and glass, use soft even studio light, dark neutral windows. License plate: plain blank white. No ground, no shadow, no text, no other objects.
 
-כשגרסה אחת נאמנה לצילום, מצרפים אותה כתמונה נוספת לזוויות האחרות, כדי שכל הארבע יהיו אותו רכב. לתיקון פרט בודד: עורכים את התוצאה עצמה (`medias`: התוצאה, ואחריה הצילום) ומבקשים לשנות רק אותו.
+כשגרסה אחת נאמנה לצילום, מצרפים אותה כתמונה נוספת לזוויות האחרות, כדי שכל הארבע יהיו אותו רכב.
+
+**סבב נוסף = יצירה מחדש מהצילום, לא עריכה של התוצאה.** בבדיקה ב-27.12.2026 עריכה של גרסה טובה ציירה מחדש את הפגוש והפנסים והחזירה את השקע. בכל סבב שתי גרסאות חדשות, ושומרים את הטובה מכל הסבבים. בגרסה אחת לפחות שולחים רק את הצילום של אותה זווית, בלי צילום נוסף: כך הזווית הכי מדויקת. קבצים מקומיים לא עולים מהענן (`upload.higgsfield.ai` חסום), אז עובדים רק עם `media_import_url`.
 
 בצד מוסיפים: `Pure 90-degree side profile, car facing right, both wheels perfectly round and level.` בכל הזוויות הצבע לפי הצילומים, וכל הצדדים באותו גוון.
 
-**בדיקה מול הצילום, פרט אחרי פרט, בהגדלה:** סורג, פנסים וקו התאורה, פינות הפגוש, מראות (צבע), גג (צבע), מסילות, חישוקים, תגים, קו החלונות. הדגם נוטה לצייר את הגרסה הקודמת של הרכב, להוסיף פנסים אנכיים ולהשאיר **שקע בפגוש מתחת לפנס** (אליחי פסל את זה: "כמו מין חור"). פרט אחד שונה מהצילום: מייצרים שוב. אחרי שלושה סבבים בלי התאמה: עוצרים ושולחים הודעה. כתב מומצא על צמיג או על הפח: מוחקים.
+**בדיקה מול הצילום, פרט אחרי פרט, בהגדלה:** סורג, פנסים וקו התאורה, פינות הפגוש, מראות (צבע), גג (צבע), מסילות, חישוקים, תגים, קו החלונות. הדגם נוטה לצייר את הגרסה הקודמת של הרכב, להוסיף פנסים אנכיים ולהשאיר **שקע בפגוש מתחת לפנס** (אליחי פסל את זה: "כמו מין חור"). **פוסל, ומייצרים שוב:** הבדל בכיוון, בסורג, בפנסים, בפינת הפגוש, בפגוש התחתון, בצבע המראות או הגג, בחישוקים, או כל חלק מומצא. **לא פוסל, אבל כותבים לאליחי ליד הקישור:** זווית מעט שונה, גוון הסמל, כיתוב קטן שחסר. אחרי שלושה סבבים בלי התאמה: עוצרים ושולחים הודעה. כתב מומצא על צמיג או על הפח: מוחקים.
 
 ## 5. הרכבה
 1. `pip install -q pillow numpy opencv-python-headless`
