@@ -34,7 +34,7 @@ def preview(i,src):
     for k,v in enumerate(S['views']):
         c=Image.new('RGBA',(1080,600),'#006E44');d=ImageDraw.Draw(c);d.ellipse((12,418,1068,582),fill='#00543A',outline='#FCB216',width=5)
         c.alpha_composite(Image.open(os.path.join(HERE,v['img'])).convert('RGBA').resize((1080,520)),(0,30));d=ImageDraw.Draw(c)
-        for x,y,r in v.get('wheels',[]):d.ellipse((x-r,y+30-r,x+r,y+30+r),outline='#FCB216',width=3)
+        for x,y,r,*e in v.get('wheels',[]):e=e[0] if e else r;d.ellipse((x-r,y+30-e,x+r,y+30+e),outline='#FCB216',width=3)
         if v.get('at'):x,y,a=v['at'];sk=np.tan(np.radians(a));d.line([(x-12,y-12-12*sk),(x+216,y-12+216*sk),(x+216,y+46+216*sk),(x-12,y+46-12*sk),(x-12,y-12-12*sk)],fill='#FCB216',width=5)
         if v.get('d'):
             n=[];cur=[0,0]
