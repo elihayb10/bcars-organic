@@ -35,9 +35,18 @@
 - ניסוח: משפט קצר, מספרים, בלי סופרלטיבים. לא "מקוריות", ולא "יד ראשונה" (זה כבר בדף). שם הדגם מלא: "יאריס קרוס", לא "יאריס".
 
 ## 4. התמונות
-לכל זווית: `media_import_url` לצילום מהאתר, ואז `generate_image_batch` עם `model: auto`, `use_case: edit`, `resolution: 2k`, `background: transparent`, `output_format: png`, שתי גרסאות לכל זווית. הצילום של אותה זווית תמיד ראשון. לכל צילום `role: image_references` (עם `image` הבקשה נדחתה: `unknown model`). אם `auto` נדחה שוב, `model: nano_banana_3`. התוצאה יורדת ב-curl מ-`result_url` של `jobs_wait`; אם ההורדה מחזירה 403, הדומיין `d8j0ntlcm91z4.cloudfront.net` חסום בסביבה: עוצרים ומודיעים לאליחי. הנוסח שעבד:
+**קודם מסתכלים, אחר כך יוצרים.** פותחים את צילומי הרכב בהגדלה ורושמים באנגלית תיאור קצר של מה שרואים בפועל, לא מהזיכרון על הדגם: צורת הסורג, צורת הפנסים ותאורת היום, פינת הפגוש שמתחת לפנס, הפגוש התחתון, צבע המראות, צבע הגג והמסילות, החישוקים, ולאיזה צד הרכב פונה. **בלי התיאור הזה המנוע מצייר גרסה אחרת של הדגם**, גם כשהצילום מצורף (קרה בבדיקה ב-27.12.2026: סורג, פנסים ומראות לא נכונים, ושקע מומצא).
 
-> Photo retouch, not a redesign. Cut the <color> car out of this exact photo onto a fully transparent background and clean it up like a studio catalog photo. Keep the car's geometry pixel-faithful to the photo: same angle, same body panels, same grille, same headlights, same wheels. Do not add any recess, hollow, dent, crease, lamp or slot that is not in the photo. Remove reflections of signs, buildings and hard sun shadows from the paint and glass, use soft even studio light, dark neutral windows. License plate: plain blank white. No ground, no shadow, no text, no other objects.
+לכל צילום `media_import_url`, ואז `generate_image_batch`, שתי גרסאות לכל זווית, עם כל הפרמטרים האלה:
+`model: auto`, `use_case: edit`, `aspect_ratio` לפי הצילום (לרוב `4:3`, בצד `16:9`), `resolution: 2k`, `background: transparent`, `output_format: png`, `medias`: הצילום של אותה זווית ראשון, ואחריו צילום נוסף של אותו רכב שמראה את הפרטים, כולם עם `role: image_references` (עם `image` הבקשה נדחתה: `unknown model`). אם `auto` נדחה שוב: `model: nano_banana_3`.
+
+התוצאה יורדת ב-curl מ-`result_url` של `jobs_wait`. אם ההורדה מחזירה 403, הדומיין `d8j0ntlcm91z4.cloudfront.net` חסום בסביבה: עוצרים ומודיעים לאליחי.
+
+הנוסח שעבד. את מה שבסוגריים מחליפים בתיאור מהצילומים:
+
+> Photo retouch, not a redesign. Cut the <color> car out of the first photo onto a fully transparent background and clean it up like a studio catalog photo. Keep the car's geometry pixel-faithful to the photo: same angle, car facing <left/right> exactly as in the photo, same body panels, same <grille description> grille, same headlights with <light signature>, <mirror color> mirrors, <roof color> roof with <rails>, <lower bumper description>, same <wheel description> wheels. The painted bumper corner between the headlight and the lower bumper is <what the photo shows, e.g. ONE SMOOTH CONVEX WHITE SURFACE>, exactly as in the photo: do not add any recess, hollow, dent, crease, scoop, lamp or slot that is not in the photo. Remove reflections of signs, buildings and hard sun shadows from the paint and glass, use soft even studio light, dark neutral windows. License plate: plain blank white. No ground, no shadow, no text, no other objects.
+
+כשגרסה אחת נאמנה לצילום, מצרפים אותה כתמונה נוספת לזוויות האחרות, כדי שכל הארבע יהיו אותו רכב. לתיקון פרט בודד: עורכים את התוצאה עצמה (`medias`: התוצאה, ואחריה הצילום) ומבקשים לשנות רק אותו.
 
 בצד מוסיפים: `Pure 90-degree side profile, car facing right, both wheels perfectly round and level.` בכל הזוויות הצבע לפי הצילומים, וכל הצדדים באותו גוון.
 
