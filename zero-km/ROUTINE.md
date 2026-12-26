@@ -35,7 +35,7 @@
 - ניסוח: משפט קצר, מספרים, בלי סופרלטיבים. לא "מקוריות", ולא "יד ראשונה" (זה כבר בדף). שם הדגם מלא: "יאריס קרוס", לא "יאריס".
 
 ## 4. התמונות
-לכל זווית: `media_import_url` לצילום מהאתר, ואז `generate_image_batch` עם `model: auto`, `use_case: edit`, `resolution: 2k`, `background: transparent`, `output_format: png`, שתי גרסאות לכל זווית. הצילום של אותה זווית תמיד ראשון. הנוסח שעבד:
+לכל זווית: `media_import_url` לצילום מהאתר, ואז `generate_image_batch` עם `model: auto`, `use_case: edit`, `resolution: 2k`, `background: transparent`, `output_format: png`, שתי גרסאות לכל זווית. הצילום של אותה זווית תמיד ראשון. לכל צילום `role: image_references` (עם `image` הבקשה נדחתה: `unknown model`). אם `auto` נדחה שוב, `model: nano_banana_3`. התוצאה יורדת ב-curl מ-`result_url` של `jobs_wait`; אם ההורדה מחזירה 403, הדומיין `d8j0ntlcm91z4.cloudfront.net` חסום בסביבה: עוצרים ומודיעים לאליחי. הנוסח שעבד:
 
 > Photo retouch, not a redesign. Cut the <color> car out of this exact photo onto a fully transparent background and clean it up like a studio catalog photo. Keep the car's geometry pixel-faithful to the photo: same angle, same body panels, same grille, same headlights, same wheels. Do not add any recess, hollow, dent, crease, lamp or slot that is not in the photo. Remove reflections of signs, buildings and hard sun shadows from the paint and glass, use soft even studio light, dark neutral windows. License plate: plain blank white. No ground, no shadow, no text, no other objects.
 
