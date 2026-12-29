@@ -1,6 +1,7 @@
 """כלי הבמות של רכבי 0 ק"מ.
 python zero-km/tool.py fit spec.json      גוזר, מכווץ ומניח 4 תמונות שקופות על הקנבס, ומדפיס נקודות בקואורדינטות של הבמה
 python zero-km/tool.py preview <id> [q1.jpg side.jpg q2.jpg rear.jpg]   לוח תצוגה לאישור, עם צילומי המקור מתחת לכל תמונה
+python zero-km/tool.py cover <id>         תמונת השער (1600x1200) מתוך q1.webp: הראשונה בכרטיס ובגלריה. fit מריץ את זה לבד
 python zero-km/tool.py check <id>         בדיקת שלמות לפני דחיפה
 spec: {"id":"...","views":{"q1":{"src":"q1.png","plate":[[x,y]*4],"points":{"lampL":[x,y]}},"side":{...},...}}
 plate = ארבע פינות לוחית הרישוי בתמונת המקור (שמאל-למעלה, ימין-למעלה, ימין-למטה, שמאל-למטה), ובמקומה נכנס הלוגו."""
@@ -28,6 +29,46 @@ def fit(p):
         print(n,json.dumps({k:t(q) for k,q in v.get('points',{}).items()}))
         if n=='side':
             c=cv2.HoughCircles(cv2.cvtColor(o[...,:3],cv2.COLOR_RGB2GRAY),cv2.HOUGH_GRADIENT,1,600,param1=120,param2=40,minRadius=60,maxRadius=135);print('עיגולי גלגלים (x,y,r):',None if c is None else [[round(float(k)*2/3,1) for k in q] for q in c[0][:4]])
+    cover(S['id'])
+def cover(i):
+    # תמונת השער: התמונה הראשונה בכרטיס ובגלריה. נבנית מ-q1.webp, אין צורך ביצירת תמונה נוספת
+    import cv2
+    src,dst=os.path.join(HERE,i,'q1.webp'),os.path.join(HERE,i,'cover.webp')
+    W,H=1600,1200;yy,xx=np.mgrid[0:H,0:W].astype(np.float32)
+    def grad(r,st):
+        r=np.clip(r,0,1)[...,None];o=np.zeros((H,W,3),np.float32);p=[a for a,_ in st]
+        for i in range(3):o[...,i]=np.interp(r[...,0],p,[c[i] for _,c in st])
+        return o
+    wall=grad(np.hypot((xx-800)/1150,(yy-560)/800),[(0,(30,160,106)),(.42,(0,116,72)),(1,(0,52,34))])
+    fl=grad(np.hypot((xx-800)/1150,(yy-1010)/420),[(0,(6,112,74)),(.5,(0,78,51)),(1,(0,38,25))])
+    k=np.clip((yy-812)/46,0,1);k=(k*k*(3-2*k))[...,None];im=wall*(1-k)+fl*k
+    S=2;gold=np.float32([252,178,22])
+    def line(f,w,blur,al):
+        nonlocal im
+        m=np.zeros((H*S,W*S),np.uint8);f(m,w*S);m=cv2.resize(m,(W,H),interpolation=cv2.INTER_AREA).astype(np.float32)/255
+        if blur:m=cv2.GaussianBlur(m,(0,0),blur);m/=max(m.max(),1e-3)
+        m=(m*al)[...,None];im=im*(1-m)+gold*m
+    roof=lambda m,w:cv2.polylines(m,[np.int32([[S*150,S*620],[S*800,S*236],[S*1450,S*620]])],False,255,int(w),cv2.LINE_AA)
+    line(roof,16,34,.34);line(roof,11,0,1)
+    disc=np.clip(1.02-np.hypot((xx-800)/742,(yy-985)/138),0,.03)[...,None]/.03;im=im*(1-disc*.55)+np.float32([0,60,40])*disc*.55
+    rim=lambda m,w:cv2.ellipse(m,(S*800,S*985),(S*742,S*138),0,0,360,255,int(w),cv2.LINE_AA)
+    line(rim,8,16,.30);line(rim,6,0,1)
+    c=np.asarray(Image.open(src).convert('RGBA')).astype(np.float32);a=c[...,3];ys,xs=np.where(a>200);c=c[ys.min()-4:ys.max()+5,xs.min()-4:xs.max()+5]
+    s=1236/(c.shape[1]-8);c[...,:3]*=c[...,3:]/255
+    if s<.9:c=cv2.GaussianBlur(c,(0,0),.42/s)
+    c=cv2.resize(c,None,fx=s,fy=s,interpolation=cv2.INTER_LINEAR);h,w=c.shape[:2];x0=(W-w)//2;y0=1052-h;A=c[...,3]/255
+    bot=np.array([np.where(A[:,i]>.6)[0].max() if (A[:,i]>.6).any() else -1 for i in range(w)])
+    hard=np.zeros((H,W),np.float32);soft=np.zeros((H,W),np.float32);ok=np.where(bot>0)[0]
+    hull=cv2.convexHull(np.int32([[i,bot[i]] for i in ok])).reshape(-1,2)
+    m=np.zeros((H,W),np.uint8);cv2.fillPoly(m,[hull+[x0,y0]],255)          # הרצפה שמתחת לרכב: בין הגלגלים
+    for i in ok:
+        m[:y0+max(0,bot[i]-26),x0+i]=0
+        if m[min(H-1,y0+bot[i]+16),x0+i]==0:hard[y0+bot[i]-9:y0+bot[i]+5,x0+i]=1   # נקודות המגע של הצמיגים
+    soft=m.astype(np.float32)/255
+    sh=np.clip(cv2.GaussianBlur(soft,(0,0),9)*.72+cv2.GaussianBlur(soft,(0,0),30)*.35+cv2.GaussianBlur(hard,(0,0),6)*.8,0,.93)[...,None];im=im*(1-sh)+np.float32([0,16,10])*sh
+    r=im[y0:y0+h,x0:x0+w];im[y0:y0+h,x0:x0+w]=r*(1-c[...,3:]/255)+c[...,:3]
+    im+=np.random.default_rng(1).normal(0,1.1,(H,W,1))
+    Image.fromarray(np.clip(im,0,255).astype('uint8')).save(dst,quality=86,method=6);print('נוצר',dst)
 def get(i):return next(s for s in json.load(open(os.path.join(HERE,'stages.json'),encoding='utf8'))['stages'] if s['id']==i)
 def preview(i,src):
     S=get(i);w,h=810,450;R=Image.new('RGB',(w*2,(h+(420 if src else 0))*2),'#ffffff')
@@ -59,7 +100,9 @@ def check(i):
         if im.size!=(W,H) or a.min()>5 or not .15<(a>200).mean()<.85:bad.append(v['img']+': גודל או שקיפות')
         if v.get('fx')=='road' and len(v.get('wheels',[]))!=2:bad.append('wheels')
         if v.get('fx')=='outline' and not re.fullmatch(r'[MLHVQCZ0-9 .,\-]{5,600}',v.get('d','')):bad.append('d')
+    c=os.path.join(HERE,i,'cover.webp')
+    if S.get('cover')!=i+'/cover.webp' or not os.path.exists(c) or Image.open(c).size!=(1600,1200):bad.append('cover: להריץ tool.py cover ולרשום "cover": "'+i+'/cover.webp"')
     print('חסר או שגוי: '+', '.join(bad) if bad else 'תקין');sys.exit(bool(bad))
 if __name__=='__main__':
     c,a=sys.argv[1],sys.argv[2:]
-    fit(a[0]) if c=='fit' else preview(a[0],a[1:5]) if c=='preview' else check(a[0])
+    fit(a[0]) if c=='fit' else preview(a[0],a[1:5]) if c=='preview' else cover(a[0]) if c=='cover' else check(a[0])

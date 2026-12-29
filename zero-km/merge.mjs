@@ -25,6 +25,10 @@ if (kind === 'approve') {
     if (b.length > 600000 || b.toString('latin1', 8, 12) !== 'WEBP') throw new Error('תמונה לא תקינה: ' + v.img);
     writeFileSync('zero-km/' + v.img, b);
   }
+  if (s.cover !== `${id}/cover.webp`) throw new Error('חסרה תמונת שער (cover)');
+  const c = show('zero-km/' + s.cover);
+  if (c.length > 600000 || c.toString('latin1', 8, 12) !== 'WEBP') throw new Error('תמונת שער לא תקינה');
+  writeFileSync('zero-km/' + s.cover, c);
   writeFileSync(`zero-km/${id}/preview.jpg`, show(`zero-km/${id}/preview.jpg`));
   if (at >= 0) main.stages[at] = s; else main.stages.push(s);
 }
