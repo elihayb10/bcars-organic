@@ -3,7 +3,7 @@
   {
    "id": "toyota-yaris-cross-2027-white",
    "ok": true,
-   "ver": 2,
+   "ver": 3,
    "make": "טויוטה",
    "model": "יאריס קרוס",
    "year": 2027,
@@ -91,7 +91,7 @@
   {
    "id": "toyota-yaris-cross-2027-gray",
    "ok": true,
-   "ver": 1,
+   "ver": 2,
    "make": "טויוטה",
    "model": "יאריס קרוס",
    "year": 2027,
@@ -179,7 +179,7 @@
   {
    "id": "toyota-yaris-cross-2027-black",
    "ok": true,
-   "ver": 1,
+   "ver": 2,
    "make": "טויוטה",
    "model": "יאריס קרוס",
    "year": 2027,
