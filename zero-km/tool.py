@@ -2,6 +2,7 @@
 python zero-km/tool.py fit spec.json      גוזר, מכווץ ומניח 4 תמונות שקופות על הקנבס, ומדפיס נקודות בקואורדינטות של הבמה
 python zero-km/tool.py preview <id> [q1.jpg side.jpg q2.jpg rear.jpg]   לוח תצוגה לאישור, עם צילומי המקור מתחת לכל תמונה
 python zero-km/tool.py cover <id>         תמונת השער (1600x1200) מתוך q1.webp: הראשונה בכרטיס ובגלריה. fit מריץ את זה לבד
+python zero-km/tool.py recolor <id חדש> <R,G,B> <id מאושר> <id מאושר> [...]   צבע נוסף לאותו דגם, בחישוב מהתמונות המאושרות ובלי AI
 python zero-km/tool.py check <id>         בדיקת שלמות לפני דחיפה
 spec: {"id":"...","views":{"q1":{"src":"q1.png","plate":[[x,y]*4],"points":{"lampL":[x,y]}},"side":{...},...}}
 plate = ארבע פינות לוחית הרישוי בתמונת המקור (שמאל-למעלה, ימין-למעלה, ימין-למטה, שמאל-למטה), ובמקומה נכנס הלוגו."""
@@ -69,6 +70,30 @@ def cover(i):
     r=im[y0:y0+h,x0:x0+w];im[y0:y0+h,x0:x0+w]=r*(1-c[...,3:]/255)+c[...,:3]
     im+=np.random.default_rng(1).normal(0,1.1,(H,W,1))
     Image.fromarray(np.clip(im,0,255).astype('uint8')).save(dst,quality=86,method=6);print('נוצר',dst)
+LUM=np.float32([.299,.587,.114])
+def recolor(new,rgb,ids):
+    """מה שמשתנה בין הבמות המאושרות הוא הצבע, וכל השאר זהה. לכן אפשר לחשב כל צבע ביניהן בלי לצייר את הרכב מחדש"""
+    import cv2
+    c=np.float32([float(q) for q in rgb.split(',')]);L=float(c@LUM);out=os.path.join(HERE,new);os.makedirs(out,exist_ok=True)
+    for n in V:
+        A=[np.asarray(Image.open(os.path.join(HERE,i,n+'.webp')).convert('RGBA')).astype(np.float32) for i in ids]
+        a0=A[0][...,3]>200
+        for a,i in zip(A,ids):
+            o=((a[...,3]>200)&a0).sum()/((a[...,3]>200)|a0).sum()
+            if o<.985:sys.exit(f'{n}: המתאר של {i} שונה ({o:.3f}), אי אפשר לחשב צבע')
+        Y=[a[...,:3]@LUM for a in A];d=cv2.GaussianBlur(np.max(Y,0)-np.min(Y,0),(0,0),1.2)
+        hi_=cv2.GaussianBlur(np.max(Y,0),(0,0),1.2);full=np.percentile(d[a0],97);pm=np.clip((d-.06*full)/(.14*full),0,1)*np.clip((d/np.maximum(hi_,12)-.50)/.16,0,1)*a0     # איפה יש צבע רכב
+        big=pm>.9;key=[float(np.median(y[big])) for y in Y];o=np.argsort(key);key=[key[k] for k in o];A=[A[k] for k in o];Y=[Y[k] for k in o]
+        if key[-1]-key[0]<90:sys.exit('צריך במה מאושרת בהירה ובמה מאושרת כהה')
+        t=min(max(L,key[0]),key[-1]);k=min(int(np.searchsorted(key,t,side='right'))-1,len(key)-2);w=(t-key[k])/(key[k+1]-key[k])
+        y=Y[k]*(1-w)+Y[k+1]*w
+        rest=A[k][...,:3]*(1-w)+A[k+1][...,:3]*w
+        tint=c/max(L,1);hi=np.clip((y-max(L,60)*1.35)/(255-max(L,60)*1.35+1),0,1)[...,None]      # הברק נשאר לבן
+        paint=y[...,None]*(tint*(1-hi)+hi);p=pm[...,None]
+        o=A[k].copy();o[...,:3]=rest*(1-p)+paint*p
+        Image.fromarray(np.clip(o,0,255).astype('uint8'),'RGBA').save(os.path.join(out,n+'.webp'),quality=86,method=6,alpha_quality=90)
+        print(n,'גוון חציוני',np.median(o[big][:,:3],0).round().tolist(),'מבוקש',c.tolist())
+    cover(new)
 def get(i):return next(s for s in json.load(open(os.path.join(HERE,'stages.json'),encoding='utf8'))['stages'] if s['id']==i)
 def preview(i,src):
     S=get(i);w,h=810,450;R=Image.new('RGB',(w*2,(h+(420 if src else 0))*2),'#ffffff')
@@ -105,4 +130,4 @@ def check(i):
     print('חסר או שגוי: '+', '.join(bad) if bad else 'תקין');sys.exit(bool(bad))
 if __name__=='__main__':
     c,a=sys.argv[1],sys.argv[2:]
-    fit(a[0]) if c=='fit' else preview(a[0],a[1:5]) if c=='preview' else cover(a[0]) if c=='cover' else check(a[0])
+    fit(a[0]) if c=='fit' else preview(a[0],a[1:5]) if c=='preview' else cover(a[0]) if c=='cover' else recolor(a[0],a[1],a[2:]) if c=='recolor' else check(a[0])

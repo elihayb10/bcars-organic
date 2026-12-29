@@ -1,8 +1,8 @@
 name: zero-km
-# הבמות של רכבי 0 ק"מ באתר. ראו zero-km/ROUTINE.md. ההכנה נכנסת תמיד ככבויה, ורק ענף אישור מדליק
+# הבמות של רכבי 0 ק"מ באתר. ראו zero-km/ROUTINE.md. ההכנה נכנסת תמיד ככבויה, ורק ענף אישור מדליק. צבע נוסף לדגם מאושר (zero-color) עולה מיד
 on:
   push:
-    branches: ['claude/zero-prep-*', 'claude/zero-approve-*']
+    branches: ['claude/zero-prep-*', 'claude/zero-approve-*', 'claude/zero-color-*']
 permissions:
   contents: write
 concurrency:
